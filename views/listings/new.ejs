@@ -1,0 +1,82 @@
+<% layout('layouts/boilerplate') -%>
+
+<body>
+    <div class="row">
+        <div class="col-8 offset-2">
+            <h1>Create a New Listing</h1>
+            <br><br>
+            <form method="POST" action="/listings" class="needs-validation" enctype="multipart/form-data" novalidate>
+            <div class="mb-3">
+                <label for="title" class="form-label">Title:</label>
+                <input type="text" id="title" name="listing[title]" required class="form-control" required placeholder="Enter title">
+                <div class="valid-feedback">Title looks good</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Description:</label>
+                <textarea id="description" name="listing[description]" class="form-control" required></textarea>
+                <div class="invalid-feedback">Keep it short</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">Category:</label>
+                <select id="category" name="listing[category]" class="form-control" required>
+                    <option value="">-- Select a Category --</option>
+                    <option value="Trending">Trending</option>
+                    <option value="Worldwide">Worldwide</option>
+                    <option value="Iconic City">Iconic City</option>
+                    <option value="Adventure">Adventure</option>
+                    <option value="Amazing Pool">Amazing Pool</option>
+                    <option value="Nature">Nature</option>
+                    <option value="Surfing">Surfing</option>
+                    <option value="Camping">Camping</option>
+                    <option value="Arctic">Arctic</option>
+                    <option value="Beach">Beach</option>
+                    <option value="Mountain">Mountain</option>
+                    <option value="Desert">Desert</option>
+                    <option value="Luxury">Luxury</option>
+                    <option value="Budget">Budget</option>
+                    <option value="Historical">Historical</option>
+                    <option value="Modern">Modern</option>
+                    <option value="Eco-Friendly">Eco-Friendly</option>
+                    <option value="Urban">Urban</option>
+                    <option value="Island">Island</option>
+                </select>
+                <div class="invalid-feedback">Please select a category</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="image" class="form-label">Upload Image:</label>
+                <input type="file" id="image" class="form-control" name="listing[image]" required>
+            </div>
+
+            <div class="row">
+                
+                <div class="mb-3 col-md-4">
+                    <label class="form-label">Price:</label>
+                    <input type="string" id="price" name="listing[price]" class="form-control" required>
+                    <div class="invalid-feedback">Enter correct price</div>
+                </div>
+
+                <div class="mb-3 col-md-8">
+                    <label for="country" class="form-label">Country:</label>
+                    <input type="text" id="country" class="form-control" name="listing[country]" required>
+                    <div class="invalid-feedback">Enter a valid country</div>
+                </div>
+
+            </div>
+            <div class="mb-3">
+                <label for="location" class="form-label">Location:</label>
+                <input type="text" id="location" class="form-control" name="listing[location]" required>
+                <div class="invalid-feedback">Enter a valid location</div>
+            </div>
+
+            <br>
+            <button type="submit" class="btn btn-dark" style="background-color: #fe424d; border: none;">Create Listing</button>
+            <br>
+            <br>
+            </form>
+        </div>
+    </div>
+    </body>
+    

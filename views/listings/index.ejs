@@ -1,0 +1,246 @@
+<% layout('layouts/boilerplate') -%>
+<body>
+    <style>
+    #filter-container {
+        position: relative;
+        width: 100%;
+        margin-bottom: 1.5rem;
+        padding: 0 35px;
+    }
+
+    #filter {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        padding: 0.25rem 0;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    #filter::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0.5rem 0.85rem;
+        border: 1.5px solid #ddd;
+        border-radius: 0.4rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        color: inherit;
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.9rem;
+    }
+
+    .filter div {
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .filter p {
+        margin: 0;
+        font-size: 0.8rem;
+    }
+
+    .filter:hover {
+        background-color: #fe424d;
+        color: white;
+        border-color: #fe424d;
+    }
+
+    .filter.active {
+        background-color: #fe424d;
+        color: white;
+        border-color: #fe424d;
+    }
+
+    .filter-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background-color: #fe424d;
+        color: white;
+        border: none;
+        padding: 0;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 0.9rem;
+        z-index: 10;
+        transition: all 0.3s;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .filter-arrow:hover:not(:disabled) {
+        background-color: #d63038;
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    .filter-arrow.left {
+        left: 0;
+    }
+
+    .filter-arrow.right {
+        right: 0;
+    }
+
+    .filter-arrow:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+    </style>
+
+    <div id="filter-container">
+        <button class="filter-arrow left" id="leftArrow" onclick="scrollFilter('left')">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div id="filter">
+            <a href="/listings" class="filter <%= selectedCategory === null ? 'active' : '' %>">
+                <div><i class="fa-solid fa-house"></i></div>
+                <p>All</p>
+            </a>
+            <a href="/listings?category=Trending" class="filter <%= selectedCategory === 'Trending' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-fire"></i></div>
+                <p>Trending</p>
+            </a>
+            <a href="/listings?category=Worldwide" class="filter <%= selectedCategory === 'Worldwide' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-globe"></i></div>
+                <p>Worldwide</p>
+            </a>
+            <a href="/listings?category=Iconic City" class="filter <%= selectedCategory === 'Iconic City' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-city"></i></div>
+                <p>Iconic City</p>
+            </a>
+            <a href="/listings?category=Adventure" class="filter <%= selectedCategory === 'Adventure' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-mountain"></i></div>
+                <p>Adventure</p>
+            </a>
+            <a href="/listings?category=Amazing Pool" class="filter <%= selectedCategory === 'Amazing Pool' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-water-ladder"></i></div>
+                <p>Amazing Pool</p>
+            </a>
+            <a href="/listings?category=Nature" class="filter <%= selectedCategory === 'Nature' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-tree-city"></i></div>
+                <p>Nature</p>
+            </a>
+            <a href="/listings?category=Surfing" class="filter <%= selectedCategory === 'Surfing' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-sailboat"></i></div>
+                <p>Surfing</p>
+            </a>
+            <a href="/listings?category=Camping" class="filter <%= selectedCategory === 'Camping' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-campground"></i></div>
+                <p>Camping</p>
+            </a>
+            <a href="/listings?category=Arctic" class="filter <%= selectedCategory === 'Arctic' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-snowflake"></i></div>
+                <p>Arctic</p>
+            </a>
+            <a href="/listings?category=Beach" class="filter <%= selectedCategory === 'Beach' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-umbrella-beach"></i></div>
+                <p>Beach</p>
+            </a>
+            <a href="/listings?category=Mountain" class="filter <%= selectedCategory === 'Mountain' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-mountain-sun"></i></div>
+                <p>Mountain</p>
+            </a>
+            <a href="/listings?category=Desert" class="filter <%= selectedCategory === 'Desert' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-sun"></i></div>
+                <p>Desert</p>
+            </a>
+            <a href="/listings?category=Luxury" class="filter <%= selectedCategory === 'Luxury' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-crown"></i></div>
+                <p>Luxury</p>
+            </a>
+            <a href="/listings?category=Budget" class="filter <%= selectedCategory === 'Budget' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-wallet"></i></div>
+                <p>Budget</p>
+            </a>
+            <a href="/listings?category=Historical" class="filter <%= selectedCategory === 'Historical' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-landmark"></i></div>
+                <p>Historical</p>
+            </a>
+            <a href="/listings?category=Modern" class="filter <%= selectedCategory === 'Modern' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-building"></i></div>
+                <p>Modern</p>
+            </a>
+            <a href="/listings?category=Eco-Friendly" class="filter <%= selectedCategory === 'Eco-Friendly' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-leaf"></i></div>
+                <p>Eco-Friendly</p>
+            </a>
+            <a href="/listings?category=Urban" class="filter <%= selectedCategory === 'Urban' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-road"></i></div>
+                <p>Urban</p>
+            </a>
+            <a href="/listings?category=Island" class="filter <%= selectedCategory === 'Island' ? 'active' : '' %>">
+                <div><i class="fa-solid fa-person-swimming"></i></div>
+                <p>Island</p>
+            </a>
+        </div>
+        <button class="filter-arrow right" id="rightArrow" onclick="scrollFilter('right')">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+    <% if(listings.length > 0) { %>
+        <% for(let listing of listings) { %>
+        <a href="/listings/<%= listing._id %> " class="listing-links">
+            <div class="card col listing-card">
+                <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="height: 20rem;">
+                <div class="card-img-overlay"></div>
+                    <div class="card-body">
+                        <p class="card-text">
+                        <b><strong>Title:</strong> <%= listing.title %><br></b>
+                            <strong>Price:</strong> &#8377;<%= listing.price.toLocaleString("en-IN") %><br>
+                            <strong>Category:</strong> <%= listing.category %><br>
+                        </p>
+                    </div>
+            </div>
+        </a>
+        <% } %>
+    <% } else { %>
+        <div class="col-12">
+            <h4>No listings found in this category</h4>
+        </div>
+    <% } %>
+    </div>
+
+    <script>
+        function scrollFilter(direction) {
+            const filterDiv = document.getElementById('filter');
+            const scrollAmount = 250;
+            
+            if (direction === 'left') {
+                filterDiv.scrollLeft -= scrollAmount;
+            } else {
+                filterDiv.scrollLeft += scrollAmount;
+            }
+            
+            updateArrowVisibility();
+        }
+        
+        function updateArrowVisibility() {
+            const filterDiv = document.getElementById('filter');
+            const leftArrow = document.getElementById('leftArrow');
+            const rightArrow = document.getElementById('rightArrow');
+            
+            leftArrow.disabled = filterDiv.scrollLeft === 0;
+            rightArrow.disabled = 
+                filterDiv.scrollLeft >= filterDiv.scrollWidth - filterDiv.clientWidth - 10;
+        }
+        
+        const filterDiv = document.getElementById('filter');
+        filterDiv.addEventListener('scroll', updateArrowVisibility);
+        window.addEventListener('load', updateArrowVisibility);
+        window.addEventListener('resize', updateArrowVisibility);
+    </script>
+</body>

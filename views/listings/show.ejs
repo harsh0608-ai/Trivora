@@ -1,0 +1,193 @@
+<% layout('layouts/boilerplate') -%>
+<body>
+    <div class="row">
+        <div class="col-8 offset-4">
+            <div class="card listing-card" style="width: 30rem; ">
+                <img src="<%= listing.image.url %>" class="card-img-top" alt="listing image" style="width: 30rem !important;height: 20rem !important;">
+                <br>
+                <div class="card-body mb-3">
+                    <h4 class="card-title" style="font-weight: 700;"><%= listing.title %></h4>
+                    <p class="card-text">Owner: <%= listing.owner.username %></p>
+                    <p class="card-text">Description: <%= listing.description %></p>
+                </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Price:&#8377;<%= listing.price.toLocaleString("en-IN") %></li>
+                        <li class="list-group-item">Country: <%= listing.country %></li>
+                        <li class="list-group-item">Location: <%= listing.location %></li>
+                    </ul>
+                <br>
+                <div class="btns">
+                    <a href="/listings/<%= listing._id %>/edit" class="card-link btn btn-dark " style="background-color:#fe424d;border: none;">Edit</a>
+
+                    <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-dark offset-4">Delete</button>
+                    </form>
+                </div>
+                <div class="col-12 mt-4">
+                    <hr/>
+                    <% if(currentUser){ %>
+                    <h4>Reviews</h4>
+                    <form action="/listings/<%=listing._id%>/reviews" method="POST" novalidate class="needs-validation">
+
+                        <div class="mb-3 mt-3">
+                            <label for="rating" class="form-label"><i>Rating</i></label>
+                            <fieldset class="starability-slot">
+                                
+                                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
+                                <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                                <label for="first-rate1" title="Terrible">1 star</label>
+                                <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                                <label for="first-rate2" title="Not good">2 stars</label>
+                                <input type="radio" id="first-rate3" name="review[rating] " value="3" />
+                                <label for="first-rate3" title="Average">3 stars</label>
+                                <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                                <label for="first-rate4" title="Very good">4 stars</label>
+                                <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                                <label for="first-rate5" title="Amazing">5 stars</label>
+                            </fieldset>
+                        </div>
+                        
+                        <div class="mb-3 mt-3">
+                            <label for="comment" class="form-label">Comment</label>
+                            <textarea class="form-control" id="comment" name="review[comment]" rows="3" required></textarea>
+                            <div class="invalid-feedback">Please enter a comment.</div>
+                        </div>
+                        <button type="submit" class="btn btn-dark">Submit Review</button>
+                    </form>
+                    <% } %>
+            </div>
+            <hr/>
+            <% if(listing.reviews.length > 0) { %>
+            
+            <div class="row">
+            <h4>All Reviews</h4>
+            <% for(let rev of listing.reviews){ %>
+                <div class="card col-5 ms-3 mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">@<%= rev.author.username %></h5>
+                    <p class="starability-result card-text" data-rating="<%= rev.rating %>">
+                    </p>
+                    <p class="card-text"><%= rev.comment %></p>
+                    
+                    <form class="mb-3" action="/listings/<%=listing._id%>/reviews/<%=rev._id%>?_method=DELETE" method="POST">
+                        <button class="btn btn-sm btn-dark">Delete</button>
+                    </form>
+                </div>
+                </div> 
+            <% } %>
+            </div>
+            <% } %>
+            </div>
+            <div class="col-12 mt-5 mb-4">
+                <h4>Where you will be!!</h4>
+                <div id="map" style="height: 20rem; width: 30rem; border-radius: 8px;"></div>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Custom marker using compass icon with brand color
+        var customIcon = L.divIcon({
+            html: `<div style="background-color: #fe424d; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                    <i class="fa-solid fa-compass" style="color: white; font-size: 20px;"></i>
+                   </div>`,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20],
+            popupAnchor: [0, -20],
+            className: 'custom-compass-marker'
+        });
+
+        // Initialize the map
+        var map = L.map('map').setView([20.5937, 78.9629], 5); // Centered on India
+
+        // Add OpenStreetMap street style tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            style: 'street'
+        }).addTo(map);
+
+        // Geocode the location using Nominatim with timeout
+        var location = "<%- listing.location %>, <%- listing.country %>";
+        var locationOnly = "<%- listing.location %>";
+        var encodedLocation = encodeURIComponent(location);
+        var encodedLocationOnly = encodeURIComponent(locationOnly);
+        
+        // Create abort controller for timeout
+        const abortController = new AbortController();
+        const timeoutId = setTimeout(() => abortController.abort(), 5000); // 5 second timeout
+
+        // Try with country first
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodedLocation}&limit=1`, 
+              { signal: abortController.signal })
+            .then(response => response.json())
+            .then(data => {
+                clearTimeout(timeoutId);
+                
+                if (data && data.length > 0) {
+                    var lat = parseFloat(data[0].lat);
+                    var lon = parseFloat(data[0].lon);
+
+                    // Zoom to the geocoded location
+                    map.setView([lat, lon], 13);
+
+                    // Add a marker to the location with compass icon
+                    L.marker([lat, lon], { icon: customIcon }).addTo(map)
+                        .bindPopup(`<b><%- listing.title %></b><br><%- listing.location %>, <%- listing.country %>`).openPopup();
+                } else {
+                    // If not found with country, try just the location name
+                    const abortController2 = new AbortController();
+                    const timeoutId2 = setTimeout(() => abortController2.abort(), 5000);
+                    
+                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodedLocationOnly}&limit=1`,
+                          { signal: abortController2.signal })
+                        .then(response => response.json())
+                        .then(data2 => {
+                            clearTimeout(timeoutId2);
+                            
+                            if (data2 && data2.length > 0) {
+                                var lat = parseFloat(data2[0].lat);
+                                var lon = parseFloat(data2[0].lon);
+
+                                // Zoom to the geocoded location
+                                map.setView([lat, lon], 13);
+
+                                // Add a marker to the location with compass icon
+                                L.marker([lat, lon], { icon: customIcon }).addTo(map)
+                                    .bindPopup(`<b><%- listing.title %></b><br><%- listing.location %>, <%- listing.country %>`).openPopup();
+                            } else {
+                                // If still not found, keep India default
+                                console.warn("Location not found for: " + location);
+                            }
+                        })
+                        .catch(error => {
+                            clearTimeout(timeoutId2);
+                            console.warn('Fallback geocoding timeout or error, using default');
+                        });
+                }
+            })
+            .catch(error => {
+                clearTimeout(timeoutId);
+                console.warn('Primary geocoding timeout or error, trying fallback');
+                
+                // Try fallback if primary times out
+                const abortController3 = new AbortController();
+                const timeoutId3 = setTimeout(() => abortController3.abort(), 5000);
+                
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodedLocationOnly}&limit=1`,
+                      { signal: abortController3.signal })
+                    .then(response => response.json())
+                    .then(data3 => {
+                        clearTimeout(timeoutId3);
+                        if (data3 && data3.length > 0) {
+                            var lat = parseFloat(data3[0].lat);
+                            var lon = parseFloat(data3[0].lon);
+                            map.setView([lat, lon], 13);
+                            L.marker([lat, lon], { icon: customIcon }).addTo(map)
+                                .bindPopup(`<b><%- listing.title %></b><br><%- listing.location %>, <%- listing.country %>`).openPopup();
+                        }
+                    })
+                    .catch(() => console.warn('All geocoding attempts failed, showing default India view'));
+            });
+    });
+</script>
